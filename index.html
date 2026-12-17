@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Scegli la tua squadra</title>
-<meta name="description" content="Schermata di selezione del personaggio in stile videogioco sportivo o di corse, con due roster ironici: anestesisti-rianimatori e infermieri di terapia intensiva e sala operatoria. Si leggono ritratto, punteggi, mossa speciale e punto debole, poi si forma la guardia con un medico e un infermiere e si cercano le combo segrete. Grafica petrolio e corallo. Character select screen.">
-<meta name="claude:search" content="Schermata di selezione del personaggio in stile videogioco sportivo o di corse, con due roster ironici: anestesisti-rianimatori e infermieri di terapia intensiva e sala operatoria. Si leggono ritratto, punteggi, mossa speciale e punto debole, poi si forma la guardia con un medico e un infermiere e si cercano le combo segrete. Grafica petrolio e corallo. Character select screen.">
+<meta name="description" content="Schermata di selezione del personaggio in stile videogioco sportivo o di corse, con archetipi ironici di medici e infermieri in due reparti: rianimazione e sala operatoria, pronto soccorso. Si leggono ritratto, punteggi, mossa speciale e punto debole, poi si forma la guardia con un medico e un infermiere e si cercano le combo segrete. Grafica petrolio e corallo. Character select screen.">
+<meta name="claude:search" content="Schermata di selezione del personaggio in stile videogioco sportivo o di corse, con archetipi ironici di medici e infermieri in due reparti: rianimazione e sala operatoria, pronto soccorso. Si leggono ritratto, punteggi, mossa speciale e punto debole, poi si forma la guardia con un medico e un infermiere e si cercano le combo segrete. Grafica petrolio e corallo. Character select screen.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700;1,800&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -21,6 +21,10 @@ main{max-width:1180px;margin:auto;padding:16px 16px 0;display:grid;gap:14px;grid
 <style>
 .side{display:grid;gap:12px}
 h1{font-size:clamp(32px,6vw,52px)}
+.dept{display:flex;gap:22px;margin:-8px 0 -4px}
+.dept button{min-height:44px;color:var(--soft);font-weight:600;font-size:17px;border-bottom:4px solid #0000}
+.dept [aria-pressed=true]{color:var(--ink);border-color:var(--hot)}
+:root.ps{--bg:#27437f;--deep:#172b57;--soft:#bccbec}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .tabs button{min-height:44px;background:var(--deep);color:var(--soft);transform:skewX(-5deg);border-radius:4px;font:800 italic 22px/1 "Barlow Condensed","Arial Narrow",sans-serif}
 .tabs [aria-pressed=true]{background:var(--ink);color:var(--dark)}
@@ -28,11 +32,12 @@ h1{font-size:clamp(32px,6vw,52px)}
 #roster button{aspect-ratio:1;overflow:hidden;background:var(--deep);position:relative;transform:skewX(-5deg);border-radius:4px}
 #roster svg{position:absolute;left:-12%;top:0;width:124%;transform:skewX(5deg)}
 #roster [aria-checked=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--hot);z-index:1}
-#roster .q{font-size:40px;color:var(--soft)}
+#lock{color:var(--soft)}#roster .q{font-size:40px;color:var(--soft)}
 #roster b{position:absolute;right:0;bottom:0;background:var(--hot);color:var(--dark);font:800 italic 15px/1 "Barlow Condensed",sans-serif;padding:4px 7px 4px 6px}
 </style>
 <div class="side">
 <h1>Scegli la tua squadra</h1>
+<div class="dept" role="group" aria-label="Reparto"><button id="w0">Rianimazione e sala</button><button id="w1">Pronto soccorso</button></div>
 <div class="tabs" role="group" aria-label="Roster"><button id="t0">Medici</button><button id="t1">Infermieri</button></div>
 <div id="roster" role="radiogroup" aria-label="Personaggi"></div>
 </div>
@@ -97,11 +102,12 @@ h1{font-size:clamp(32px,6vw,52px)}
 <footer style="max-width:1180px;margin:auto;padding:0 16px"><p class="note">Personaggi inventati, punteggi assegnati senza alcuna validazione esterna. Ogni somiglianza con colleghi reali è un problema dei colleghi.</p></footer>
 
 <script>{
-const G=['Mani','Testa','Turno'];
-/* aree comuni ai due ruoli, nello stesso ordine dei parametri */
-const J=['Vie aeree','Accessi','Farmaci e blocchi','Monitoraggio','Circuiti extracorporei','Sangue freddo','Parenti','Diplomazia interna','Tenuta notturna'];
-const GAP=['tenete il videolaringoscopio in carica.','preparate l’intraossea.','doppio controllo su ogni siringa.','affidatevi al polso radiale.','tenete a portata il numero del centro ECMO.','qualcuno nasconda il cicalino.','preparate la stanza, le sedie e molto tempo.','evitate le riunioni.','puntate tre sveglie.'];
-const R=[
+const G=['Mani','Testa','Relazioni e contesto'];
+const W=[{
+/* J: aree comuni ai due ruoli, nello stesso ordine dei parametri */
+J:['Vie aeree','Accessi','Farmaci e blocchi','Monitoraggio','Circuiti extracorporei','Sangue freddo','Parenti','Diplomazia interna','Tenuta notturna'],
+GAP:['tenete il videolaringoscopio in carica.','preparate l’intraossea.','doppio controllo su ogni siringa.','affidatevi al polso radiale.','tenete a portata il numero del centro ECMO.','qualcuno nasconda il cicalino.','preparate la stanza, le sedie e molto tempo.','evitate le riunioni.','puntate tre sveglie.'],
+R:[
 {slot:'Medico di guardia',other:'Ora scegli l’infermiere',
 l:['Vie aeree','Accessi vascolari','Locoregionale','Eco ed emodinamica','ECMO','Sangue freddo','Colloquio coi parenti','Intesa col chirurgo','Tenuta notturna'],
 x:['dal cicalino<br>alla porta','caffè a notte','autonomia'],
@@ -127,9 +133,38 @@ c:[
 {k:'vene',n:'La Cacciatrice di Vene',r:'Accessi difficili, vista a infrarossi',bg:'#bfe0ea',v:[68,99,78,82,50,88,84,66,73],x:['20 s','11','6'],m:'Vena fantasma',d:'Trova un accesso dove due medici e un ecografo avevano trovato solo scuse.',w:'In tram fissa gli avambracci degli sconosciuti.'},
 {k:'camb',n:'Il Cambusiere',r:'Nutrizione enterale del personale',bg:'#f4e3a1',v:[72,74,76,70,38,80,95,93,97],x:['25 s','8','9'],m:'Focaccia delle 3',d:'Una teglia per dodici: il morale risale prima della pressione.',w:'Non accetta «sono a dieta» come dato anamnestico.'},
 {k:'pron',n:'La Pronatrice',r:'Pesi massimi, specialità decubito prono',bg:'#a9c6ee',v:[78,70,62,68,57,86,71,63,85],x:['15 s','14','4'],m:'Prono al tre',d:'Gira 130 chili senza spostare un solo tubo, contando ad alta voce.',w:'Tutti sanno che è brava anche coi traslochi.'},
-{k:'neo',n:'Il Neoassunto',r:'Tre settimane di affiancamento, nove taccuini',bg:'#f3a7a0',v:[52,61,64,58,30,49,79,41,90],x:['3 s','19','27'],m:'Taccuino totale',d:'Ha annotato tutto, anche quello che speravi di poter ritrattare.',w:'Chiama «dottore» chiunque, compreso il tecnico della fotocopiatrice.'}]}];
-const K={'ecmo+circ':'Flussi e circuiti: in due parlano solo in litri al minuto.','leone+vet':'Sessantadue anni di servizio in coppia, nessuna password funzionante.','spec+vet':'Una suggerisce, l’altra impara. Si chiama scuola di specializzazione.','notte+camb':'Focaccia alle 3, lasagna alle 5: il turno ha un menù degustazione.','eco+vene':'Lui cerca la vena con la sonda, lei l’ha già incannulata.','loco+omb':'Blocco eseguito, siringhe etichettate, ortopedico senza scuse.','gett+neo':'Nessuno dei due sa dov’è il carrello. Buona fortuna.','hems+pron':'Caricano, girano, trasferiscono. L’elicottero è facoltativo.','leone+strum':'Zero parole superflue, quattro sopracciglia alzate. Il chirurgo opera in silenzio.'};
-R.forEach(q=>q.c.forEach(c=>c.o=Math.round(c.v.reduce((a,b)=>a+b)/9)));
+{k:'neo',n:'Il Neoassunto',r:'Tre settimane di affiancamento, nove taccuini',bg:'#f3a7a0',v:[52,61,64,58,30,49,79,41,90],x:['3 s','19','27'],m:'Taccuino totale',d:'Ha annotato tutto, anche quello che speravi di poter ritrattare.',w:'Chiama «dottore» chiunque, compreso il tecnico della fotocopiatrice.'}]}]},
+{J:['Diagnostica al letto','Procedure e accessi','Ordine e percorsi','Occhio clinico','Fiuto','Sangue freddo','Diplomazia interna','Utenza','Corridoio'],
+GAP:['mettete in carica l’ecografo.','chiedete in prestito la Cacciatrice di Vene.','fotocopiate tutto, due volte.','la TC farà gli straordinari.','rileggete bene i codici verdi.','qualcuno nasconda il telefono rosso.','i consulenti risponderanno al nono squillo.','tenete pronti i moduli dell’URP.','le barelle arriveranno fino al bar.'],
+R:[
+{slot:'Medico di guardia',other:'Ora scegli l’infermiere',
+l:['POCUS','Procedure','Ordine','Diagnosi differenziale','Fiuto per il grave','Sangue freddo','Rapporto coi consulenti','Rapporto con l’utenza','Tenuta del corridoio'],
+x:['pazienti<br>a turno','consulenti<br>chiamati','fogli persi'],
+lock:'Il Posto Letto: creatura leggendaria, avvistata l’ultima volta nel 2009.',
+c:[
+{k:'meu',n:'Il MEU Duro e Puro',r:'Urgentista per fede, non per ripiego',bg:'#f0b27c',v:[92,95,70,88,94,99,45,68,82],x:['24','1','2'],m:'«La vedo io»',d:'Visita, sonda, stabilizza e ricovera prima che il consulente abbia trovato le ciabatte.',w:'La domanda «sì, ma lei in cosa è specialista?».'},
+{k:'chir',n:'Il Chirurgo Riciclato',r:'Ex sala operatoria, in esilio al piano terra',bg:'#b5d8c0',v:[48,99,52,41,72,93,60,38,57],x:['19','3','6'],m:'Sutura con aneddoto',d:'Chiude una ferita in quattro minuti, raccontando di quando operava davvero.',w:'L’iponatriemia. Ha chiesto se si può asportare.'},
+{k:'inter',n:'L’Internista in Ansia',r:'Esclude tutto, poi esclude di averlo escluso',bg:'#f4c6cf',v:[55,30,85,98,66,24,58,80,46],x:['9','11','1'],m:'Troponina seriata',d:'La ripete ogni tre ore, finché non cambia la stagione.',w:'La parola «dimissione». Anche a teatro.'},
+{k:'caos',n:'L’Uragano',r:'Lo rintracci seguendo i fogli e il gel',bg:'#d3c3ea',v:[90,84,3,86,83,88,62,79,55],x:['22','5','41'],m:'Diagnosi nel caos',d:'Ha ragione lui. Il foglio che lo dimostra è sotto una barella.',w:'La sonda lasciata sporca: sul luogo del delitto il gel è la sua firma.'},
+{k:'prov',n:'Il Provolone',r:'Fascino autocertificato, in attesa di conferma',bg:'#f3dc8c',v:[61,64,58,57,55,70,81,63,48],x:['11','8','7'],m:'Sguardo da corsia',d:'Nessun effetto documentato in letteratura. Lui però lo rifà.',w:'Specchi, vetrine e lo schermo spento dell’ecografo.'},
+{k:'velo',n:'La Velocista',r:'Quaranta pazienti, zero pause pranzo',bg:'#9fd6e0',v:[72,78,64,69,87,85,66,44,98],x:['40','2','5'],m:'Dimissione in corsa',d:'Visita, referto e saluti, tutto prima del «già che ci sono, dottoressa».',w:'Chi comincia il racconto dal 1987.'},
+{k:'dete',n:'La Detective',r:'Ventitré ipotesi per un mal di gola',bg:'#d8cda4',v:[76,45,73,99,90,80,70,88,25],x:['7','6','3'],m:'«E se invece fosse…»',d:'Trova la porfiria che nessuno cercava. E che, infatti, nessuno cercava.',w:'La fila: per lei ogni paziente è un romanzo in tre volumi.'},
+{k:'deca',n:'La Decana',r:'Chiama per nome tutti gli habitué',bg:'#c6d3f2',v:[42,81,77,91,98,95,96,97,84],x:['21','1','0'],m:'Diagnosi dalla porta',d:'Lo guarda entrare e sta già prenotando il letto.',w:'L’ecografo. «Noi percuotevamo», dice, e lo fa ancora.'}]},
+{slot:'Infermiere di guardia',other:'Ora scegli il medico',
+l:['ECG al volo','Vene al primo colpo','Esami già fatti','Occhio a chi peggiora','Fiuto al triage','Sangue freddo','Gestione del medico','Rapporto con l’utenza','Tenuta del corridoio'],
+x:['triage<br>a turno','km a turno','«quanto manca?»<br>ricevuti'],
+lock:'Il Turno Tranquillo: chi lo nomina lo perde.',
+c:[
+{k:'tria',n:'La Sfinge del Triage',r:'Pone una domanda sola, e conosce la risposta',bg:'#f2d08a',v:[78,70,74,93,99,96,82,61,90],x:['92','4','140'],m:'Codice a colpo d’occhio',d:'Ti ha già assegnato il colore mentre cerchi la tessera sanitaria.',w:'«È da stamattina che aspetto», pronunciato alle 8:15.'},
+{k:'burn',n:'Il Superstite',r:'In burnout dal 2011, impeccabile comunque',bg:'#b9c4cf',v:[84,91,88,95,90,98,71,34,76],x:['48','10','63'],m:'Sospiro terapeutico',d:'Ne basta uno e il corridoio si zittisce. Poi fa tutto lui, bene.',w:'La frase «ma è una vocazione». Dategli delle ferie.'},
+{k:'vamp',n:'La Preveggente',r:'Esami già fatti, referti già stampati',bg:'#e3b7dc',v:[86,93,99,89,84,81,94,72,67],x:['35','12','40'],m:'Provette dal futuro',d:'Chiedi un emocromo: è sul tavolo da dieci minuti, con la troponina.',w:'L’esame aggiunto dopo. Non dice niente. Ti guarda.'},
+{k:'pist',n:'Il Pistolero',r:'L’ECG più veloce a ovest della sala rossa',bg:'#f1b79a',v:[99,76,83,80,78,90,68,70,72],x:['30','11','35'],m:'Dieci elettrodi, dieci secondi',d:'Tracciato in mano prima che il paziente abbia indicato dove fa male.',w:'Il torace villoso. Lì il duello si fa lungo.'},
+{k:'senti',n:'La Sentinella',r:'Vede peggiorare chi per il monitor sta benissimo',bg:'#a9dccb',v:[75,80,72,99,95,92,86,77,70],x:['25','13','28'],m:'«Quello non mi piace»',d:'Quattro parole. Preparate la sala rossa.',w:'Ha sempre ragione, di preferenza a dieci minuti dalla fine del tuo turno.'},
+{k:'gazz',n:'Radio Corridoio',r:'Sa chi, con chi e in quale ripostiglio',bg:'#f6cf74',v:[62,65,60,74,71,66,90,94,97],x:['27','9','55'],m:'Edizione straordinaria',d:'La notizia arriva in radiologia prima della barella.',w:'I segreti. Ne ha custodito uno, nel 2014, per quasi un’ora.'},
+{k:'butt',n:'Il Buttafuori',r:'Centodieci chili di calma',bg:'#a6c8f0',v:[58,68,55,70,75,97,73,99,95],x:['20','8','110'],m:'Mano sulla spalla',d:'«Andiamo a prendere un po’ d’aria». Funziona anche coi primari.',w:'I bambini che piangono: dopo un minuto piange anche lui.'},
+{k:'bare',n:'La Regina delle Barelle',r:'Ne parcheggia undici dove ce ne stanno sei',bg:'#c9e08f',v:[66,73,80,72,82,84,79,75,99],x:['33','17','72'],m:'Incastro perfetto',d:'Sposta una barella e, per motivi ignoti alla fisica, se ne liberano tre.',w:'Il corridoio vuoto le farebbe impressione. Non è mai capitato.'}]}]}];
+const K={'meu+pist':'ECG e POCUS in novanta secondi. Il consulente è stato avvisato per pura cortesia.','chir+butt':'Uno sutura, l’altro tiene calmo il cugino.','inter+vamp':'Una ne chiede altri otto, l’altra li aveva già mandati.','caos+burn':'Uno semina fogli, l’altro li raccoglie sospirando. Insieme sono un archivio.','prov+gazz':'Lui ci prova alle 9:00, alle 9:04 lo sa anche la mensa. Esito: picche.','prov+tria':'Lui sfodera lo sguardo. Lei gli assegna un codice bianco.','velo+bare':'Corridoio vuoto alle 18. Gli storici ne discuteranno a lungo.','dete+senti':'Una sente che qualcosa non va, l’altra scopre cosa. Sei ore dopo, ma è porfiria.','deca+tria':'In due conoscono tutta la sala d’attesa, parenti compresi fino al terzo grado.','ecmo+circ':'Flussi e circuiti: in due parlano solo in litri al minuto.','leone+vet':'Sessantadue anni di servizio in coppia, nessuna password funzionante.','spec+vet':'Una suggerisce, l’altra impara. Si chiama scuola di specializzazione.','notte+camb':'Focaccia alle 3, lasagna alle 5: il turno ha un menù degustazione.','eco+vene':'Lui cerca la vena con la sonda, lei l’ha già incannulata.','loco+omb':'Blocco eseguito, siringhe etichettate, ortopedico senza scuse.','gett+neo':'Nessuno dei due sa dov’è il carrello. Buona fortuna.','hems+pron':'Caricano, girano, trasferiscono. L’elicottero è facoltativo.','leone+strum':'Zero parole superflue, quattro sopracciglia alzate. Il chirurgo opera in silenzio.'};
+W.forEach(w=>w.R.forEach(q=>q.c.forEach(c=>c.o=Math.round(c.v.reduce((a,b)=>a+b)/9))));
 
 
 /* ritratti */
@@ -190,7 +225,63 @@ pron:{s:'#d8a07a',t:'#d9662b',e:'smile',brow:'#8a5a1e',
  over:'<path d="M102 146Q120 162 140 144Z" fill="#fff" stroke="#8c3d31" stroke-width="3"/><path d="M42 212C6 206 -6 166 16 132L42 140C34 160 40 170 56 178C72 184 74 206 60 216Z" fill="#d8a07a"/><path d="M42 212C6 206 -6 166 16 132L24 135C8 168 22 196 60 216Z" fill="#00000020"/><rect x="12" y="104" width="36" height="34" rx="13" fill="#d8a07a"/><path d="M20 116h20M20 126h20" stroke="#00000030" stroke-width="3"/><path d="M12 138L46 146" stroke="#f4f7f2" stroke-width="10"/><path d="M30 202L80 192L70 236L28 240Z" fill="#d9662b"/>'},
 neo:{s:'#7a4d34',t:'#3f86b8',e:'wide',lip:'#4d1f18',brow:'#1a0f0a',back:'',
  hair:'<g fill="#1c1310"><circle cx="82" cy="72" r="17"/><circle cx="102" cy="58" r="19"/><circle cx="126" cy="54" r="19"/><circle cx="148" cy="62" r="18"/><circle cx="162" cy="78" r="14"/><path d="M78 84Q120 66 164 84V66H82Z"/></g><path d="M158 100L190 70" stroke="#ffd45e" stroke-width="7"/><path d="M190 70l7-7" stroke="#d3222f" stroke-width="7"/>',
- over:'<rect x="140" y="216" width="54" height="34" rx="4" fill="#fff"/><path d="M140 216h54v11h-54z" fill="#d3222f"/><path d="M148 234h36M148 242h24" stroke="#8aa" stroke-width="3.5"/><g transform="rotate(-9 70 226)"><rect x="36" y="192" width="64" height="74" rx="4" fill="#f5e08a"/><path d="M46 212h44M46 222h38M46 232h44M46 242h30" stroke="#8d7a2e" stroke-width="3"/><path d="M44 186v12M56 186v12M68 186v12M80 186v12M92 186v12" stroke="#33474d" stroke-width="4"/></g>'}};
+ over:'<rect x="140" y="216" width="54" height="34" rx="4" fill="#fff"/><path d="M140 216h54v11h-54z" fill="#d3222f"/><path d="M148 234h36M148 242h24" stroke="#8aa" stroke-width="3.5"/><g transform="rotate(-9 70 226)"><rect x="36" y="192" width="64" height="74" rx="4" fill="#f5e08a"/><path d="M46 212h44M46 222h38M46 232h44M46 242h30" stroke="#8d7a2e" stroke-width="3"/><path d="M44 186v12M56 186v12M68 186v12M80 186v12M92 186v12" stroke="#33474d" stroke-width="4"/></g>'},
+meu:{s:'#e0a882',t:'#23282d',e:'stern',back:'',brow:'#2a1c14',
+ hair:'<path d="M74 92C72 52 98 48 120 48S168 52 166 92C160 78 148 72 120 72S80 78 74 92Z" fill="#3a2a20" opacity=".8"/><path d="M70 88Q120 66 170 88L170 78Q120 56 70 78Z" fill="#1b2024"/><rect x="104" y="54" width="32" height="24" rx="6" fill="#39434a"/><circle cx="120" cy="66" r="8" fill="#fff6c9"/>',
+ over:'<path d="M76 120C78 164 102 174 120 174S162 164 164 120C158 138 148 140 138 139Q120 132 102 139C92 140 82 138 76 120Z" fill="#3a2a20"/><path d="M106 149H134" stroke="#a65a48" stroke-width="5" stroke-linecap="round"/><path d="M84 190C74 236 100 250 116 246M156 190C166 226 152 238 142 250" fill="none" stroke="#d3222f" stroke-width="7"/><circle cx="140" cy="252" r="10" fill="#c3cdd0"/><g transform="rotate(20 186 226)"><path d="M182 198l6 34M194 198l-8 34" stroke="#c3cdd0" stroke-width="5"/><circle cx="178" cy="242" r="9" fill="none" stroke="#ff8a1f" stroke-width="6"/><circle cx="198" cy="242" r="9" fill="none" stroke="#ff8a1f" stroke-width="6"/></g>'},
+chir:{s:'#e8b796',t:'#3f8064',e:'calm',back:'',lip:'#a4574a',brow:'#7b7268',
+ hair:'<path d="M70 112L76 88H84L82 116ZM170 112L164 88H156L158 116Z" fill="#a39a90"/><path d="M68 98C62 30 178 30 172 98C150 80 90 80 68 98Z" fill="#4d9a79"/><path d="M68 98C90 80 150 80 172 98L171 84C150 68 90 68 69 84Z" fill="#35735a"/><g fill="#2b3338"><rect x="84" y="58" width="30" height="20" rx="5"/><rect x="126" y="58" width="30" height="20" rx="5"/><path d="M112 64h16v6h-16z"/></g><path d="M90 62h16v10H90zM132 62h16v10h-16z" fill="#8fd0e8"/>',
+ over:'<path d="M196 168C150 168 70 226 34 196" fill="none" stroke="#1c2b6b" stroke-width="3"/><path d="M34 196q-18-16-2-30" fill="none" stroke="#dfe7e9" stroke-width="5" stroke-linecap="round"/><g transform="rotate(14 196 214)" fill="none" stroke="#e6edef" stroke-width="7" stroke-linecap="round"><path d="M186 236L196 168M208 236L194 168"/><circle cx="182" cy="246" r="9"/><circle cx="212" cy="246" r="9"/></g><path d="M84 218l8 8M96 214l8 8M72 220l8 8" stroke="#1c2b6b" stroke-width="3"/>'},
+inter:{s:'#f3d0b5',t:'#f6f5ef',e:'wide',lip:'#b8584b',brow:'#5a3a26',
+ back:'<path d="M64 150C50 60 84 38 120 38S190 60 176 150C172 164 160 164 156 160H84C80 164 68 164 64 150Z" fill="#6b4630"/>',
+ hair:'<path d="M72 106C64 52 96 42 120 42S176 52 168 106C166 94 162 88 158 84Q120 92 82 84C78 88 74 94 72 106Z" fill="#835a3f"/><path d="M96 52Q92 72 98 86M120 48V88M144 52Q148 72 142 86" stroke="#6b4630" stroke-width="3" fill="none"/>',
+ over:'<path d="M100 188L120 218L140 188L152 192L122 262H118L88 192Z" fill="#7fb3d9"/><path d="M176 92q10 14 0 18q-10-4 0-18ZM60 84q9 12 0 16q-9-4 0-16Z" fill="#5fb4e6"/><path d="M84 190C74 236 100 250 116 246M156 190C166 226 152 238 142 250" fill="none" stroke="#5b6a72" stroke-width="7"/><circle cx="140" cy="252" r="10" fill="#c3cdd0"/><g><path d="M30 210H98V222H30z" fill="#c7402d"/><path d="M34 222H94V234H34z" fill="#2f6fc0"/><path d="M28 234H100V248H28z" fill="#e0a043"/><path d="M34 248H96V264H34z" fill="#2f7d63"/><path d="M38 216h30M42 228h24M36 241h34M42 256h26" stroke="#ffffffb0" stroke-width="3"/></g>'},
+caos:{s:'#dba27e',t:'#5f4c99',e:'wide',lip:'#a14f41',brow:'#4b3020',
+ back:'<g fill="#fff" stroke="#b3a6c9" stroke-width="2"><path d="M14 60l34-14 14 38-34 12zM180 30l36 8-8 42-36-8zM2 138l32 6-6 38-32-6zM204 116l34-10 12 36-34 12z"/></g><g stroke="#8c82a6" stroke-width="3"><path d="M26 64l20-8M30 74l20-8M188 46l18 4M186 56l18 4M214 126l16-5M217 136l16-5M8 152l16 3"/></g>',
+ hair:'<path d="M72 104L52 92L68 82L46 62L74 62L66 34L94 48L104 20L122 42L142 18L148 46L176 32L168 60L194 60L172 80L188 92L168 104C164 84 156 76 148 74L132 84L122 72L104 84L92 74C82 80 76 88 72 104Z" fill="#6a4329"/>',
+ over:'<path d="M148 128q16-8 14 6t-16 6q-8-6 2-12Z" fill="#8fd8ee" opacity=".9"/><g transform="rotate(-18 56 214)"><rect x="42" y="190" width="28" height="64" rx="11" fill="#f1f5f3"/><rect x="37" y="174" width="38" height="20" rx="6" fill="#33474d"/><path d="M34 176C32 160 80 160 78 176C80 190 72 188 72 198C72 208 64 206 64 196C62 186 54 190 54 204C54 216 44 214 45 202C46 188 34 190 34 176Z" fill="#8fd8ee"/></g><path d="M150 214l40-8 8 46-40 8z" fill="#fff"/><path d="M158 222l24-5M160 232l24-5M162 242l16-3" stroke="#8c82a6" stroke-width="3"/><circle cx="184" cy="246" r="8" fill="#8fd8ee"/>'},
+prov:{s:'#cf9468',t:'#1f7a86',e:'smile',back:'',brow:'#17100c',
+ hair:'<path d="M72 100C62 44 98 34 130 38C166 40 178 66 167 100C164 84 158 76 146 70C124 64 98 64 84 76C78 82 74 90 72 100Z" fill="#17120f"/><path d="M86 66C104 48 138 46 158 62M92 58C110 44 134 42 150 50" stroke="#4d4340" stroke-width="4" fill="none" stroke-linecap="round"/>',
+ over:'<path d="M130 103H156V121H130Z" fill="#cf9468"/><path d="M146 103H156V121H144Z" fill="#00000020"/><path d="M131 114Q142 105 154 114" stroke="#2a1a12" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M100 144Q126 162 144 138Q124 148 100 144Z" fill="#fff" stroke="#7a3226" stroke-width="3"/><path d="M146 134l3-9 3 9 9 3-9 3-3 9-3-9-9-3Z" fill="#fff"/><path d="M92 188L120 246L148 188L138 186L120 200L102 186Z" fill="#cf9468"/><path d="M111 208l-4 7M120 206v9M129 208l4 7M115 218l-2 7M125 218l2 7" stroke="#17120f" stroke-width="2.5"/><path d="M96 190Q120 234 144 190" fill="none" stroke="#f5c93c" stroke-width="5"/><circle cx="120" cy="214" r="7" fill="#f5c93c"/><path d="M86 188L92 186L122 246L148 186L154 188L122 262Z" fill="#155b64"/>'},
+velo:{s:'#a86a45',t:'#e2472f',e:'smile',brow:'#1d120d',
+ back:'<path d="M-30 70H50M-30 104H34M-30 140H48M-30 176H30" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M96 46C60 20 20 34 -6 62C22 58 34 72 26 88C54 70 72 80 84 88Z" fill="#1d1512"/>',
+ hair:'<path d="M73 100C64 50 98 42 122 43C158 42 176 62 167 100C162 80 152 72 124 68C98 68 80 78 73 100Z" fill="#1d1512"/><circle cx="84" cy="62" r="9" fill="#ffd45e"/>',
+ over:'<path d="M102 146Q120 162 140 144Z" fill="#fff" stroke="#6b2f27" stroke-width="3"/><circle cx="73" cy="130" r="4" fill="#ffd45e"/><circle cx="167" cy="130" r="4" fill="#ffd45e"/><rect x="82" y="214" width="76" height="50" rx="4" fill="#fff"/><text x="120" y="254" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-style="italic" font-size="42" fill="#172b57">40</text><circle cx="88" cy="220" r="2.5" fill="#889"/><circle cx="152" cy="220" r="2.5" fill="#889"/>'},
+dete:{s:'#f0c7a6',t:'#b08a4e',e:'calm',lip:'#b04a40',brow:'#6d2f1a',
+ back:'<path d="M68 110C50 150 56 190 78 200H162C184 190 190 150 172 110Z" fill="#8a3d20"/>',
+ hair:'<path d="M74 110C70 90 74 80 82 76H158C166 80 170 90 166 110C162 96 154 88 144 86H96C86 88 78 96 74 110Z" fill="#8a3d20"/><path d="M72 80C70 22 170 22 168 80Z" fill="#7a6a45"/><path d="M120 34V80M92 46Q84 62 84 80M148 46Q156 62 156 80M74 62Q120 50 166 62" stroke="#5c4f32" stroke-width="3" fill="none"/><path d="M46 92Q58 72 82 74H158Q182 72 194 92Q120 72 46 92Z" fill="#8f7d53"/><circle cx="120" cy="33" r="6" fill="#5c4f32"/>',
+ over:'<path d="M100 186L70 200L104 250L120 222L136 250L170 200L140 186L120 214Z" fill="#93713b"/><path d="M204 262L190 218" stroke="#5a3a22" stroke-width="13" stroke-linecap="round"/><circle cx="182" cy="188" r="30" fill="#d9f0f799" stroke="#e8c468" stroke-width="7"/><path d="M164 184Q170 168 186 166" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>'},
+deca:{s:'#e9bd9c',t:'#f6f5ef',e:'calm',lip:'#8e2f57',brow:'#b9bcc4',
+ back:'<circle cx="120" cy="32" r="22" fill="#e4e6ec"/><path d="M106 24Q120 38 136 22" stroke="#b9bcc8" stroke-width="3" fill="none"/>',
+ hair:'<path d="M71 116C58 50 94 40 120 40S182 50 169 116C168 92 158 80 140 72Q120 62 100 72C82 80 72 92 71 116Z" fill="#f4f5f8"/><path d="M84 86Q92 62 116 50M156 86Q148 62 124 50" stroke="#c9ccd6" stroke-width="3" fill="none"/>',
+ over:'<path d="M86 128q8 5 16 2M138 130q8 3 16-2" stroke="#00000030" stroke-width="3" fill="none"/><circle cx="72" cy="132" r="5.5" fill="#fff"/><circle cx="168" cy="132" r="5.5" fill="#fff"/><path d="M100 186L120 216L140 186L152 192L122 262H118L88 192Z" fill="#5c3f86"/><g fill="#fff" stroke="#cfc6dd" stroke-width="1.5"><circle cx="99" cy="188" r="5.5"/><circle cx="104" cy="198" r="5.5"/><circle cx="111" cy="206" r="5.5"/><circle cx="120" cy="209" r="5.5"/><circle cx="129" cy="206" r="5.5"/><circle cx="136" cy="198" r="5.5"/><circle cx="141" cy="188" r="5.5"/></g><path d="M76 194C62 240 84 254 100 250M164 194C176 226 170 240 160 250" fill="none" stroke="#2d3a44" stroke-width="7"/><circle cx="158" cy="250" r="10" fill="#c3cdd0"/>'},
+tria:{s:'#c98d63',t:'#f4f0e0',e:'stern',lip:'#8e3b30',brow:'#1b1512',
+ back:'<path d="M70 60C40 90 40 170 34 214H92L100 160H140L148 214H206C200 170 200 90 170 60Z" fill="#e6b23c"/><g stroke="#2456a6" stroke-width="9"><path d="M54 100L72 106M47 126L74 130M44 152L80 154M40 178L88 178M36 202L90 202M186 100L168 106M193 126L166 130M196 152L160 154M200 178L152 178M204 202L150 202"/></g>',
+ hair:'<path d="M70 104C58 30 182 30 170 104Q120 62 70 104Z" fill="#e6b23c"/><g fill="none" stroke="#2456a6" stroke-width="7"><path d="M82 78Q88 54 102 46M104 72Q106 54 112 42M136 72Q134 54 128 42M158 78Q152 54 138 46"/></g><path d="M70 104Q120 62 170 104L170 94Q120 52 70 94Z" fill="#b98420"/><circle cx="120" cy="72" r="8" fill="#d3222f"/>',
+ over:'<path d="M87 112L76 117M153 112L164 117" stroke="#1b1512" stroke-width="4" stroke-linecap="round"/><path d="M76 206Q120 252 164 206" fill="none" stroke="#2456a6" stroke-width="10"/><path d="M82 198Q120 238 158 198" fill="none" stroke="#e6b23c" stroke-width="7"/><g transform="rotate(8 190 226)"><path d="M160 196H216V262H160Z" fill="#fff"/><path d="M160 196H216V208H160Z" fill="#d3222f"/><text x="188" y="244" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="32" textLength="42" lengthAdjust="spacingAndGlyphs" fill="#172b57">A92</text></g>'},
+burn:{s:'#d9ab8b',t:'#4a6b78',e:'tired',lip:'#95594c',brow:'#6a6058',
+ back:'<path d="M60 44a20 20 0 0 1 22-28a26 26 0 0 1 48-4a22 22 0 0 1 34 10a17 17 0 0 1 8 30H74a18 18 0 0 1-14-8Z" fill="#7a8794"/><path d="M50 72l-6 14M190 66l-6 14M204 92l-6 14M40 106l-6 14M196 126l-6 14M52 136l-6 14" stroke="#4f86b8" stroke-width="5" stroke-linecap="round"/>',
+ hair:'<path d="M73 104C64 60 90 48 118 50C154 46 176 66 167 104C164 88 158 80 150 78L140 86L128 74L112 86L100 76C84 80 78 90 73 104Z" fill="#80776d"/>',
+ over:'<path d="M78 132C82 162 104 172 120 172S158 162 162 132C154 146 146 140 120 140S86 146 78 132Z" fill="#6a6058" opacity=".3"/><rect x="162" y="186" width="40" height="78" rx="7" fill="#c7402d"/><path d="M166 170H198V190H166Z" fill="#e6edef"/><path d="M162 214H202V222H162Z" fill="#8e2a1c"/><path d="M170 196V258" stroke="#ffffff55" stroke-width="5"/><rect x="52" y="222" width="42" height="28" rx="3" fill="#fff" transform="rotate(-8 73 236)"/><path d="M60 234l26-4M61 242l16-2" stroke="#8aa" stroke-width="3"/>'},
+vamp:{s:'#9a6340',t:'#51307a',e:'calm',lip:'#7a2340',brow:'#1c110c',back:'<g fill="#fff"><path d="M38 66l4-12 4 12 12 4-12 4-4 12-4-12-12-4ZM198 46l3-9 3 9 9 3-9 3-3 9-3-9-9-3ZM204 124l3-8 3 8 8 3-8 3-3 8-3-8-8-3Z"/></g>',
+ hair:'<path d="M68 100C56 24 184 24 172 100C150 82 90 82 68 100Z" fill="#7b48b0"/><path d="M68 100C90 82 150 82 172 100L171 86C150 69 90 69 69 86Z" fill="#5f3590"/><g fill="#f5c93c"><path transform="translate(94 62) scale(0.9)" d="M0-10L3-3L10-3L4.5 1.5L6.5 9L0 4.5L-6.5 9L-4.5 1.5L-10-3L-3-3Z"/><path transform="translate(122 54) scale(1.1)" d="M0-10L3-3L10-3L4.5 1.5L6.5 9L0 4.5L-6.5 9L-4.5 1.5L-10-3L-3-3Z"/><path transform="translate(149 66) scale(0.8)" d="M0-10L3-3L10-3L4.5 1.5L6.5 9L0 4.5L-6.5 9L-4.5 1.5L-10-3L-3-3Z"/></g>',
+ over:'<circle cx="72" cy="136" r="8" fill="none" stroke="#f5c93c" stroke-width="4"/><circle cx="168" cy="136" r="8" fill="none" stroke="#f5c93c" stroke-width="4"/><g><path d="M46 198h16v50a8 8 0 0 1-16 0zM74 198h16v50a8 8 0 0 1-16 0zM102 198h16v50a8 8 0 0 1-16 0zM130 198h16v50a8 8 0 0 1-16 0zM158 198h16v50a8 8 0 0 1-16 0z" fill="#f3f6f4"/><path d="M46 214h16v34a8 8 0 0 1-16 0zM74 218h16v30a8 8 0 0 1-16 0zM102 212h16v36a8 8 0 0 1-16 0zM130 217h16v31a8 8 0 0 1-16 0zM158 214h16v34a8 8 0 0 1-16 0z" fill="#8c1526"/><path d="M44 188h20v13H44z" fill="#8a5bd0"/><path d="M72 188h20v13H72z" fill="#4aa3e0"/><path d="M100 188h20v13h-20z" fill="#3fae5a"/><path d="M128 188h20v13h-20z" fill="#f0b429"/><path d="M156 188h20v13h-20z" fill="#d3222f"/><path d="M34 232H186V264H34z" fill="#e8eef0"/><path d="M34 232H186V238H34z" fill="#c3cdd0"/></g>'},
+pist:{s:'#e2ad88',t:'#8a4a2a',e:'stern',brow:'#3b2416',back:'',
+ hair:'<path d="M72 112L76 84H86L82 118ZM168 112L164 84H154L158 118Z" fill="#3b2416"/><path d="M78 78C76 30 92 14 106 22Q120 32 134 22C148 14 164 30 162 78Z" fill="#a5713d"/><path d="M78 66Q120 54 162 66V80Q120 68 78 80Z" fill="#5b3517"/><path d="M22 66C44 92 80 72 120 72S196 92 218 66C212 104 168 92 120 88S28 104 22 66Z" fill="#b98148"/><path d="M134 22C148 14 164 30 162 62L146 60Q150 34 134 22Z" fill="#00000022"/>',
+ over:'<path d="M120 138C106 130 92 136 82 148C96 150 108 152 120 145C132 152 144 150 158 148C148 136 134 130 120 138Z" fill="#3b2416"/><path d="M108 157h26" stroke="#9a5444" stroke-width="4" stroke-linecap="round"/><path d="M82 186Q120 206 158 186L122 238Z" fill="#c7302b"/><g fill="#fff"><circle cx="106" cy="202" r="3"/><circle cx="120" cy="208" r="3"/><circle cx="134" cy="202" r="3"/><circle cx="120" cy="222" r="3"/></g><path d="M30 214L52 196L212 262H140Z" fill="#fbe4e2"/><path d="M42 207l22 9 5-12 8 30 7-18 18 7 5-11 8 29 7-17 18 7 5-11 8 29 7-17 14 6" fill="none" stroke="#1b2126" stroke-width="3" stroke-linejoin="round"/>'},
+senti:{s:'#f1cba6',t:'#2c7a6b',e:'calm',lip:'#b24c48',brow:'#14151c',
+ back:'<g fill="none" stroke="#ffffffb5" stroke-width="5"><path d="M34 150A92 92 0 0 1 206 150" /><path d="M12 150A116 116 0 0 1 228 150"/></g><path d="M66 186C50 100 64 40 120 40S190 100 174 186Z" fill="#14151c"/>',
+ hair:'<path d="M72 110C62 54 92 42 120 42S178 54 168 110L164 88Q120 98 76 88Z" fill="#1f2230"/><path d="M98 50Q92 70 94 88M144 50Q148 70 146 88" stroke="#3b4057" stroke-width="3" fill="none"/>',
+ over:'<path d="M92 190L96 226M148 190L144 226" stroke="#1b2126" stroke-width="5"/><g fill="#2a3138"><path d="M84 214h28l6 44H74z"/><path d="M128 214h28l10 44h-44z"/><path d="M108 222h24v16h-24z"/></g><path d="M72 250h48v14H72zM120 250h48v14h-48z" fill="#171c20"/><ellipse cx="96" cy="256" rx="19" ry="6" fill="#7fc4d8"/><ellipse cx="144" cy="256" rx="19" ry="6" fill="#7fc4d8"/><path d="M88 220l-4 26M132 220l4 26" stroke="#55616b" stroke-width="4"/>'},
+gazz:{s:'#f0c3a0',t:'#2f8fa3',e:'smile',back:'<path d="M196 90q14 22 0 46M212 78q22 34 0 70M44 90q-14 22 0 46M28 78q-22 34 0 70" fill="none" stroke="#c7402d" stroke-width="6" stroke-linecap="round"/>',brow:'#9c4a1e',
+ hair:'<path d="M74 98C64 62 78 48 92 50C92 24 150 14 168 44C154 42 150 48 152 54C172 60 172 82 167 98C162 82 154 74 140 70C118 78 90 72 74 98Z" fill="#c9682c"/><path d="M92 52C108 34 138 28 156 40" stroke="#e79355" stroke-width="5" fill="none"/>',
+ over:'<path d="M66 108C58 22 182 22 174 108" fill="none" stroke="#23282d" stroke-width="9"/><rect x="54" y="94" width="24" height="44" rx="10" fill="#c7402d"/><rect x="162" y="94" width="24" height="44" rx="10" fill="#c7402d"/><path d="M100 144Q120 170 142 142Z" fill="#7a2320"/><path d="M103 146Q120 152 139 144L136 151Q120 157 106 152Z" fill="#fff"/><path d="M186 264V226" stroke="#23282d" stroke-width="9"/><rect x="164" y="162" width="44" height="66" rx="20" fill="#c3cdd0"/><path d="M166 178h40M164 190h44M164 202h44M168 214h36" stroke="#5a676e" stroke-width="5"/><path d="M186 162v66" stroke="#eef3f4" stroke-width="5"/>'},
+butt:{s:'#6b4129',t:'#1f3157',e:'calm',brow:'#1a0f0a',back:'<path d="M78 130H162V214H78Z" fill="#57331f"/>',hair:'<path d="M90 88Q100 78 116 76" stroke="#ffffff40" stroke-width="8" fill="none" stroke-linecap="round"/>',
+ over:'<path d="M-14 264C-12 206 30 196 78 190Q120 226 162 190C210 196 252 206 254 264Z" fill="#1f3157"/><path d="M162 190C210 196 252 206 254 264H196C198 226 186 206 162 190Z" fill="#00000030"/><path d="M78 190Q120 226 162 190" stroke="#142242" stroke-width="5" fill="none"/><path d="M102 150Q120 164 138 150" stroke="#2e1610" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M96 164Q120 178 144 164" stroke="#1a0f0a" stroke-width="0" fill="none"/><path d="M167 116q12 10 4 20t4 20-4 20 0 22" fill="none" stroke="#f1f5f3" stroke-width="4"/><circle cx="166" cy="116" r="6" fill="#f1f5f3"/><path d="M28 226H94V250H28Z" fill="#f5c93c"/><text x="61" y="244" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="19" textLength="54" lengthAdjust="spacingAndGlyphs" fill="#1f3157">CALMA</text>'},
+bare:{s:'#d99f76',t:'#3b4650',e:'smile',brow:'#3a1f1a',
+ back:'<circle cx="66" cy="66" r="27" fill="#b23a6a"/><circle cx="174" cy="66" r="27" fill="#b23a6a"/><path d="M52 62q14-14 28 2M160 64q14-16 28-2" stroke="#d96a95" stroke-width="5" fill="none"/>',
+ hair:'<path d="M72 104C64 52 94 42 120 42S176 52 168 104C164 84 152 74 120 58C88 74 76 84 72 104Z" fill="#b23a6a"/><path d="M120 43V58" stroke="#8a2850" stroke-width="3"/>',
+ over:'<path d="M102 146Q120 162 140 144Z" fill="#fff" stroke="#8c3d31" stroke-width="3"/><path d="M60 198L96 188L112 262H48ZM180 198L144 188L128 262H192Z" fill="#f28a1f"/><path d="M54 226L104 222L107 236L52 240ZM186 226L136 222L133 236L188 240Z" fill="#eef3df"/><path d="M204 264L198 204" stroke="#fff" stroke-width="10"/><circle cx="196" cy="178" r="31" fill="#fff"/><circle cx="196" cy="178" r="31" fill="none" stroke="#d3222f" stroke-width="9"/><path d="M182 186v-8h20v-8l14 12-14 12v-8z" fill="#172b57" transform="translate(-3 -4)"/>'}};
 let uid=0;
 const face=(k,bg)=>{const p=P[k],i='c'+uid++,b=p.brow||'#2b1d18',e=p.e;
  const eye=x=>e=='wide'?`<ellipse cx="${x}" cy="112" rx="10" ry="11" fill="#fff"/><circle cx="${x}" cy="113" r="4.5" fill="#22170f"/><path d="M${x-9} 127q9 6 18 0" stroke="#a9705a" stroke-width="3" fill="none"/>`
@@ -206,9 +297,10 @@ const face=(k,bg)=>{const p=P[k],i='c'+uid++,b=p.brow||'#2b1d18',e=p.e;
  ${p.lip?`<path d="${e=='wide'?'M108 150Q114 145 120 150T133 149':e=='tired'?'M107 150Q120 147 133 152':'M105 147Q120 156 135 147'}" stroke="${p.lip}" stroke-width="5" fill="none" stroke-linecap="round"/>`:''}
  ${p.hair}${p.over}</svg>`};
 
-const $=i=>document.getElementById(i);let role=0,cur=[0,0],team=[null,null],msg='',found=[];
+const $=i=>document.getElementById(i);let dept=0,role=0,msg='',found=[],J,GAP,R,cur,team;
+const mem=W.map(()=>({cur:[0,0],team:[null,null]}));
 try{found=JSON.parse(localStorage.getItem('combo')||'[]').filter(k=>K[k])}catch{}
-const LOCK='<svg viewBox="0 0 240 240" style="left:0;width:100%"><path d="M84 112V84a36 36 0 0 1 72 0v28" fill="none" stroke="#b9d3cd" stroke-width="16"/><rect x="64" y="108" width="112" height="82" rx="10" fill="#b9d3cd"/><path d="M120 136v26" stroke="#083b3f" stroke-width="14" stroke-linecap="round"/></svg>';
+const LOCK='<svg viewBox="0 0 240 240" style="left:0;width:100%"><path d="M84 112V84a36 36 0 0 1 72 0v28" fill="none" stroke="currentColor" stroke-width="16"/><rect x="64" y="108" width="112" height="82" rx="10" fill="currentColor"/><path d="M120 136v26" stroke="#0008" stroke-width="14" stroke-linecap="round"/></svg>';
 const arrow=d=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}" fill="none" stroke="#f1f5e8" stroke-width="3.5"/></svg>`;
 const full=()=>team[0]!=null&&team[1]!=null,who=j=>team[j]==null?null:R[j].c[team[j]];
 function board(){const q=R[role];
@@ -217,7 +309,8 @@ function board(){const q=R[role];
  q.c.forEach((_,i)=>$('r'+i).onclick=()=>pick(i));
  $('rnd').onclick=()=>pick(cur[role]+1+Math.floor(Math.random()*7));
  $('lock').onclick=()=>{msg=q.lock;draw(false);$('out').scrollIntoView({block:'center'})};
- [0,1].forEach(j=>$('t'+j).setAttribute('aria-pressed',j==role))}
+ [0,1].forEach(j=>{$('t'+j).setAttribute('aria-pressed',j==role);$('w'+j).setAttribute('aria-pressed',j==dept)})}
+function ward(d,j=0){dept=d;({J,GAP,R}=W[d]);({cur,team}=mem[d]);document.documentElement.classList.toggle('ps',d==1);go(j)}
 function go(j){role=j;msg='';board();draw()}
 function draw(pic=true){const q=R[role],C=q.c,at=cur[role],c=C[at];
  if(pic){$('pic').style.background=c.bg;$('pic').innerHTML=face(c.k)+`<div class="ovr"><span class="n">${c.o}</span><b>generale</b></div><div class="spec">${c.x.map((x,i)=>`<span><span class="n">${x}</span>${q.x[i]}</span>`).join('')}</div><button class="go" id="prev" aria-label="Precedente">${arrow('M13 3L6 10L13 17')}</button><button class="go" id="next" aria-label="Successivo">${arrow('M7 3L14 10L7 17')}</button>`;
@@ -235,13 +328,13 @@ function draw(pic=true){const q=R[role],C=q.c,at=cur[role],c=C[at];
   if(K[k]&&!found.includes(k)){found.push(k);try{localStorage.setItem('combo',JSON.stringify(found))}catch{}}
   $('out').innerHTML=`<h3>Copertura del turno: ${Math.round(m.reduce((a,b)=>a+b)/9)}</h3><p>Reparto forte: ${J[hi]} (${m[hi]}). Lato scoperto: ${J[lo]} (${m[lo]}), quindi ${GAP[lo]}</p>${K[k]?`<div class="combo"><h3>Combo segreta!</h3>${K[k]}</div>`:''}<p class="small">Combo segrete trovate: ${found.length} di ${n}.</p>`}}
 function pick(i,f){cur[role]=(i+8)%8;msg='';draw();if(f)$('r'+cur[role]).focus()}
-[0,1].forEach(j=>$('t'+j).onclick=()=>go(j));
+[0,1].forEach(j=>{$('t'+j).onclick=()=>go(j);$('w'+j).onclick=()=>ward(j,role)});
 $('roster').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1,ArrowDown:5,ArrowUp:-5}[e.key];if(d){e.preventDefault();pick(cur[role]+d,1)}};
 $('ok').onclick=()=>{msg='';const top=()=>scrollTo({top:0,behavior:'smooth'});
- if(team[role]==cur[role]){if(full()){team=[null,null];go(0)}else go(1-role);return top()}
+ if(team[role]==cur[role]){if(full()){team.fill(null);go(0)}else go(1-role);return top()}
  team[role]=cur[role];
  if(full()){draw(false);$('out').scrollIntoView({block:'center',behavior:'smooth'})}else{go(1-role);top()}};
-const h=window.claude?.hot;h?.snapshot?.(()=>({role,cur,team}));
-const start=d=>{if(d&&Array.isArray(d.cur)){role=d.role|0;cur=d.cur;team=d.team}go(role)};
+const h=window.claude?.hot;h?.snapshot?.(()=>({dept,role,mem}));
+const start=d=>{if(d&&Array.isArray(d.mem))d.mem.forEach((m,i)=>mem[i]&&Object.assign(mem[i],m));ward(d?.dept|0,d?.role|0)};
 h?.ready?h.ready(start):start(h?.data);
 }</script></body></html>
