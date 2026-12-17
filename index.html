@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
-<title>Scegli il tuo rianimatore</title>
-<meta name="description" content="Schermata di selezione del personaggio in stile videogioco sportivo o di corse, con otto archetipi ironici di anestesista-rianimatore. Si scorre il roster, si leggono ritratto, punteggi, mossa speciale e punto debole, poi si scelgono due giocatori per formare la guardia. Grafica petrolio e corallo, ritratti illustrati. Character select screen, anestesia e rianimazione.">
+<title>Scegli la tua squadra</title>
+<meta name="description" content="Schermata di selezione del personaggio in stile videogioco sportivo o di corse, con due roster ironici: anestesisti-rianimatori e infermieri di terapia intensiva e sala operatoria. Si leggono ritratto, punteggi, mossa speciale e punto debole, poi si forma la guardia con un medico e un infermiere e si cercano le combo segrete. Grafica petrolio e corallo. Character select screen.">
+<meta name="claude:search" content="Schermata di selezione del personaggio in stile videogioco sportivo o di corse, con due roster ironici: anestesisti-rianimatori e infermieri di terapia intensiva e sala operatoria. Si leggono ritratto, punteggi, mossa speciale e punto debole, poi si forma la guardia con un medico e un infermiere e si cercano le combo segrete. Grafica petrolio e corallo. Character select screen.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700;1,800&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -20,6 +21,9 @@ main{max-width:1180px;margin:auto;padding:16px 16px 0;display:grid;gap:14px;grid
 <style>
 .side{display:grid;gap:12px}
 h1{font-size:clamp(32px,6vw,52px)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tabs button{min-height:44px;background:var(--deep);color:var(--soft);transform:skewX(-5deg);border-radius:4px;font:800 italic 22px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.tabs [aria-pressed=true]{background:var(--ink);color:var(--dark)}
 #roster{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 #roster button{aspect-ratio:1;overflow:hidden;background:var(--deep);position:relative;transform:skewX(-5deg);border-radius:4px}
 #roster svg{position:absolute;left:-12%;top:0;width:124%;transform:skewX(5deg)}
@@ -28,7 +32,8 @@ h1{font-size:clamp(32px,6vw,52px)}
 #roster b{position:absolute;right:0;bottom:0;background:var(--hot);color:var(--dark);font:800 italic 15px/1 "Barlow Condensed",sans-serif;padding:4px 7px 4px 6px}
 </style>
 <div class="side">
-<h1>Scegli il tuo rianimatore</h1>
+<h1>Scegli la tua squadra</h1>
+<div class="tabs" role="group" aria-label="Roster"><button id="t0">Medici</button><button id="t1">Infermieri</button></div>
 <div id="roster" role="radiogroup" aria-label="Personaggi"></div>
 </div>
 
@@ -77,7 +82,7 @@ h1{font-size:clamp(32px,6vw,52px)}
 .slot svg{width:70px;margin:8px 0 0 -6px;align-self:start}
 .slot .n{font-size:30px;text-align:center;color:var(--soft)}
 #out{background:var(--ink);color:var(--dark);padding:14px 16px;border-radius:4px}#out:empty{display:none}
-#out h3{font-size:28px;margin-bottom:5px}
+#out h3{font-size:28px;margin-bottom:5px}#out p+p{margin-top:8px}#out .combo{background:var(--hot);margin:10px -16px 0;padding:10px 16px;font-weight:600}#out .small{font-size:14px}#out .combo+p{margin-top:10px}
 .cta{position:sticky;bottom:0;padding:8px 0 14px;background:var(--bg);z-index:2}
 #ok{width:100%;min-height:54px;background:var(--hot);color:var(--dark);border-radius:4px;font:800 italic 25px/1 "Barlow Condensed",sans-serif}
 #ok:active{transform:translateY(2px)}
@@ -92,10 +97,16 @@ h1{font-size:clamp(32px,6vw,52px)}
 <footer style="max-width:1180px;margin:auto;padding:0 16px"><p class="note">Personaggi inventati, punteggi assegnati senza alcuna validazione esterna. Ogni somiglianza con colleghi reali è un problema dei colleghi.</p></footer>
 
 <script>{
-const S=[['Mani',['Vie aeree','Accessi vascolari','Locoregionale']],['Testa',['Eco ed emodinamica','ECMO','Sangue freddo']],['Turno',['Colloquio coi parenti','Intesa col chirurgo','Tenuta notturna']]];
-const L=S.flatMap(g=>g[1]);
-const GAP=['tenete il videolaringoscopio in carica.','preparate l’intraossea.','stanotte si fa generale.','affidatevi al polso radiale.','tenete a portata il numero del centro ECMO.','qualcuno nasconda il cicalino.','preparate la stanza, le sedie e molto tempo.','la lista operatoria sarà un negoziato.','puntate tre sveglie.'];
-const C=[
+const G=['Mani','Testa','Turno'];
+/* aree comuni ai due ruoli, nello stesso ordine dei parametri */
+const J=['Vie aeree','Accessi','Farmaci e blocchi','Monitoraggio','Circuiti extracorporei','Sangue freddo','Parenti','Diplomazia interna','Tenuta notturna'];
+const GAP=['tenete il videolaringoscopio in carica.','preparate l’intraossea.','doppio controllo su ogni siringa.','affidatevi al polso radiale.','tenete a portata il numero del centro ECMO.','qualcuno nasconda il cicalino.','preparate la stanza, le sedie e molto tempo.','evitate le riunioni.','puntate tre sveglie.'];
+const R=[
+{slot:'Medico di guardia',other:'Ora scegli l’infermiere',
+l:['Vie aeree','Accessi vascolari','Locoregionale','Eco ed emodinamica','ECMO','Sangue freddo','Colloquio coi parenti','Intesa col chirurgo','Tenuta notturna'],
+x:['dal cicalino<br>alla porta','caffè a notte','autonomia'],
+lock:'Il Primario: si sblocca dopo tre concorsi, due ricorsi e un facente funzione.',
+c:[
 {k:'ecmo',n:'La Signora dei Flussi',r:'Specialista ECMO, classe pesante',bg:'#f2a39a',v:[84,97,48,94,99,93,72,61,78],x:['55 s','4','14 h'],m:'Incannulazione percutanea',d:'Due cannule in sede prima che il cardiochirurgo abbia trovato parcheggio.',w:'Intravede un’indicazione al veno-arterioso anche nella coda alle poste.'},
 {k:'leone',n:'Il Vecchio Leone',r:'Formatosi prima del videolaringoscopio',bg:'#e8c468',v:[96,95,62,70,31,98,80,88,44],x:['95 s','2','8 h'],m:'Macintosh, lama 3',d:'Intuba un Cormack 4 a memoria, poi chiede a cosa servisse lo schermo.',w:'La cartella informatizzata. Già dall’accensione.'},
 {k:'loco',n:'Il Plessista',r:'Locoregionalista, agilità e ago atraumatico',bg:'#9fcfe6',v:[71,82,99,55,18,76,85,90,52],x:['120 s','1','7 h'],m:'Interscalenico lampo',d:'Pochi millilitri e l’ortopedico parla bene dell’anestesia per otto ore.',w:'Propone un blocco anche per le riunioni di dipartimento.'},
@@ -103,8 +114,23 @@ const C=[
 {k:'eco',n:'Il Sondista',r:'Ecografista, vede attraverso le cose',bg:'#c9b8e0',v:[74,94,86,98,69,81,58,66,72],x:['60 s','5','12 h'],m:'Finestra sottocostale',d:'Trova il tamponamento mentre gli altri cercano ancora il gel.',w:'A batteria scarica gli resta il fonendo, che porta per ragioni ornamentali.'},
 {k:'notte',n:'La Notturna',r:'Attiva dalle 20 alle 8, poi svanisce',bg:'#8fa6d8',v:[88,86,57,83,52,91,77,49,99],x:['30 s','9','20 h'],m:'Doppietta delle 4',d:'Stabilizza, trasferisce, referta e alle 5 scalda la lasagna.',w:'La luce del sole e le riunioni delle 14.'},
 {k:'spec',n:'La Specializzanda',r:'Quarto anno, potenziale di crescita 99',bg:'#f5d0a4',v:[63,68,60,66,45,47,70,38,94],x:['9 s','7','26 h'],m:'«Ho già fatto io»',d:'Emogas, letto, trasporto e tesi: tutto pronto prima della domanda.',w:'Ogni allarme è colpa sua, compreso l’antincendio.'},
-{k:'gett',n:'Il Gettonista',r:'Svincolato, a parametro tutt’altro che zero',bg:'#c5d48a',v:[82,80,64,71,22,85,41,74,88],x:['75 s','6','36 h'],m:'Trasferta tripla',d:'Copre tre ospedali in 48 ore e ricorda il codice della porta di uno.',w:'Chiede dov’è il carrello delle vie aeree difficili. Nel momento meno adatto.'}];
-C.forEach(c=>c.o=Math.round(c.v.reduce((a,b)=>a+b)/9));
+{k:'gett',n:'Il Gettonista',r:'Svincolato, a parametro tutt’altro che zero',bg:'#c5d48a',v:[82,80,64,71,22,85,41,74,88],x:['75 s','6','36 h'],m:'Trasferta tripla',d:'Copre tre ospedali in 48 ore e ricorda il codice della porta di uno.',w:'Chiede dov’è il carrello delle vie aeree difficili. Nel momento meno adatto.'}]},
+{slot:'Infermiere di guardia',other:'Ora scegli il medico',
+l:['Assist in intubazione','Accessi venosi','Farmaci e diluizioni','Occhio clinico','CRRT ed ECMO','Sangue freddo','Gestione dei parenti','Gestione del medico','Tenuta notturna'],
+x:['dall’allarme<br>al letto','km a turno','penne smarrite'],
+lock:'La Coordinatrice: si sblocca quando i turni di agosto sono coperti senza telefonate.',
+c:[
+{k:'vet',n:'La Veterana',r:'Terapia intensiva, sa già cosa prescriverai',bg:'#d9b8d6',v:[92,96,94,99,74,97,88,98,62],x:['12 s','6','0'],m:'«Dottore, è sicuro?»',d:'Tre parole, e la prescrizione si corregge da sola.',w:'Le pompe infusionali nuove. Quelle vecchie, dice, capivano.'},
+{k:'circ',n:'Il Signore dei Circuiti',r:'CRRT ed ECMO, sussurra alle pompe',bg:'#f0c27a',v:[70,82,80,86,99,90,60,72,81],x:['8 s','9','3'],m:'Priming in apnea',d:'Circuito pronto e senza bolle prima che il medico finisca di dire «valutiamo».',w:'Se nessuna macchina suona, si preoccupa.'},
+{k:'strum',n:'La Strumentista',r:'Sala operatoria, telepate certificata',bg:'#a9dcc3',v:[66,58,72,84,40,96,45,99,70],x:['mai','1','0'],m:'Passaggio no-look',d:'Il ferro giusto arriva in mano prima che il chirurgo sbagli a chiederlo.',w:'Conta tutto, anche i gradini di casa. Se non torna, ricomincia.'},
+{k:'omb',n:'L’Ombra',r:'Infermiere di anestesia, un passo avanti a te',bg:'#a8bfc6',v:[99,88,96,85,44,92,58,90,64],x:['5 s','5','1'],m:'Bougie telepatica',d:'È già nella tua mano. Tu non ci avevi ancora pensato.',w:'Etichetta le siringhe, poi i cassetti, poi i colleghi.'},
+{k:'vene',n:'La Cacciatrice di Vene',r:'Accessi difficili, vista a infrarossi',bg:'#bfe0ea',v:[68,99,78,82,50,88,84,66,73],x:['20 s','11','6'],m:'Vena fantasma',d:'Trova un accesso dove due medici e un ecografo avevano trovato solo scuse.',w:'In tram fissa gli avambracci degli sconosciuti.'},
+{k:'camb',n:'Il Cambusiere',r:'Nutrizione enterale del personale',bg:'#f4e3a1',v:[72,74,76,70,38,80,95,93,97],x:['25 s','8','9'],m:'Focaccia delle 3',d:'Una teglia per dodici: il morale risale prima della pressione.',w:'Non accetta «sono a dieta» come dato anamnestico.'},
+{k:'pron',n:'La Pronatrice',r:'Pesi massimi, specialità decubito prono',bg:'#a9c6ee',v:[78,70,62,68,57,86,71,63,85],x:['15 s','14','4'],m:'Prono al tre',d:'Gira 130 chili senza spostare un solo tubo, contando ad alta voce.',w:'Tutti sanno che è brava anche coi traslochi.'},
+{k:'neo',n:'Il Neoassunto',r:'Tre settimane di affiancamento, nove taccuini',bg:'#f3a7a0',v:[52,61,64,58,30,49,79,41,90],x:['3 s','19','27'],m:'Taccuino totale',d:'Ha annotato tutto, anche quello che speravi di poter ritrattare.',w:'Chiama «dottore» chiunque, compreso il tecnico della fotocopiatrice.'}]}];
+const K={'ecmo+circ':'Flussi e circuiti: in due parlano solo in litri al minuto.','leone+vet':'Sessantadue anni di servizio in coppia, nessuna password funzionante.','spec+vet':'Una suggerisce, l’altra impara. Si chiama scuola di specializzazione.','notte+camb':'Focaccia alle 3, lasagna alle 5: il turno ha un menù degustazione.','eco+vene':'Lui cerca la vena con la sonda, lei l’ha già incannulata.','loco+omb':'Blocco eseguito, siringhe etichettate, ortopedico senza scuse.','gett+neo':'Nessuno dei due sa dov’è il carrello. Buona fortuna.','hems+pron':'Caricano, girano, trasferiscono. L’elicottero è facoltativo.','leone+strum':'Zero parole superflue, quattro sopracciglia alzate. Il chirurgo opera in silenzio.'};
+R.forEach(q=>q.c.forEach(c=>c.o=Math.round(c.v.reduce((a,b)=>a+b)/9)));
+
 
 /* ritratti */
 const P={
@@ -136,7 +162,35 @@ spec:{s:'#f3c9a8',t:'#3d8f7c',e:'wide',
  over:'<path d="M86 190C76 236 100 250 118 246M154 190C164 226 150 240 140 252" fill="none" stroke="#23343a" stroke-width="7"/><circle cx="138" cy="254" r="10" fill="#c3cdd0"/><rect x="46" y="222" width="30" height="40" rx="3" fill="#fff"/><rect x="51" y="228" width="12" height="14" fill="#f5b38a"/><path d="M51 249h20" stroke="#8aa" stroke-width="3"/><path d="M178 240v-20M187 242v-22M196 244v-20" stroke-width="5" stroke="#d3222f"/><path d="M187 242v-22" stroke-width="5" stroke="#1c4fa0"/><path d="M170 238h34l-2 26h-31Z" fill="#2f7565"/>',lip:'#bb5a4c'},
 gett:{s:'#d99f78',t:'#5d6b70',e:'smile',back:'',
  hair:'<path d="M74 92C68 48 96 38 124 42C160 38 174 60 167 94C160 86 150 82 130 80C108 78 84 84 74 92Z" fill="#3b2a20"/><path d="M92 58C110 46 136 46 152 58" stroke="#6b4e3a" stroke-width="5" fill="none"/>',
- over:'<g><path d="M76 98H116V108C116 126 80 126 78 108ZM124 98H164L162 108C160 126 124 126 124 108Z" fill="#162226"/><path d="M76 98H164V103H76Z" fill="#162226"/><path d="M84 102l12 0-8 14zM132 102l12 0-8 14z" fill="#50686f"/></g><path d="M102 146Q124 160 140 142" fill="#fff" stroke="#8c3d31" stroke-width="3"/><path d="M72 196L112 236M168 196L128 236" stroke="#d3222f" stroke-width="6"/><rect x="92" y="230" width="26" height="36" rx="3" fill="#fff"/><rect x="108" y="234" width="26" height="36" rx="3" fill="#ffd45e"/><rect x="124" y="229" width="26" height="36" rx="3" fill="#8fd0e8"/><path d="M129 238h16M129 246h10" stroke="#24505e" stroke-width="3"/>'}};
+ over:'<g><path d="M76 98H116V108C116 126 80 126 78 108ZM124 98H164L162 108C160 126 124 126 124 108Z" fill="#162226"/><path d="M76 98H164V103H76Z" fill="#162226"/><path d="M84 102l12 0-8 14zM132 102l12 0-8 14z" fill="#50686f"/></g><path d="M102 146Q124 160 140 142" fill="#fff" stroke="#8c3d31" stroke-width="3"/><path d="M72 196L112 236M168 196L128 236" stroke="#d3222f" stroke-width="6"/><rect x="92" y="230" width="26" height="36" rx="3" fill="#fff"/><rect x="108" y="234" width="26" height="36" rx="3" fill="#ffd45e"/><rect x="124" y="229" width="26" height="36" rx="3" fill="#8fd0e8"/><path d="M129 238h16M129 246h10" stroke="#24505e" stroke-width="3"/>'},
+vet:{s:'#e6b596',t:'#7a3f6d',e:'stern',brow:'#7d858a',lip:'#a8483f',
+ back:'<path d="M62 134C50 58 84 36 120 36S190 58 178 134C176 152 166 158 158 158H82C74 158 64 152 62 134Z" fill="#8d9499"/>',
+ hair:'<path d="M71 108C64 54 94 43 122 45C158 45 176 62 169 108C165 86 156 78 142 74C120 88 86 84 71 108Z" fill="#b9c0c4"/><path d="M142 74C120 88 86 84 71 108" fill="none" stroke="#8d9499" stroke-width="3"/>',
+ over:'<path d="M82 124C62 152 76 192 98 208M158 124C178 152 164 192 142 208" fill="none" stroke="#e8c468" stroke-width="3" stroke-dasharray="5 3"/><g fill="#ffffff45" stroke="#c7402d" stroke-width="4"><path d="M82 121H112C112 139 82 139 82 121ZM128 121H158C158 139 128 139 128 121Z"/><path d="M112 122Q120 117 128 122" fill="none"/></g><path d="M170 208v12" stroke="#d9dee0" stroke-width="6"/><circle cx="170" cy="234" r="14" fill="#fff" stroke="#d9dee0" stroke-width="5"/><path d="M170 226v8l6 3" stroke="#23343a" stroke-width="3" fill="none"/>'},
+circ:{s:'#8d5a3b',t:'#2b6f8f',e:'calm',back:'',lip:'#6b2f27',brow:'#1a100b',
+ hair:'<path d="M73 94C70 52 98 46 120 46S170 52 167 94C162 78 152 70 120 70S78 78 73 94Z" fill="#1d1512"/><path d="M104 160Q120 154 136 160L132 172Q120 178 108 172Z" fill="#1d1512"/>',
+ over:'<path d="M-8 226C40 196 66 252 104 232S150 150 186 164" fill="none" stroke="#a3141f" stroke-width="11"/><path d="M-8 223C40 193 66 249 104 229S150 147 186 161" fill="none" stroke="#f0686a" stroke-width="3"/><g transform="rotate(9 194 210)"><rect x="180" y="170" width="30" height="84" rx="5" fill="#fbf7ee"/><path d="M185 176h5v72h-5zM193 176h5v72h-5zM201 176h5v72h-5z" fill="#d3222f"/><rect x="176" y="160" width="38" height="15" rx="5" fill="#d3222f"/><rect x="176" y="249" width="38" height="15" rx="5" fill="#2a6fd0"/></g>'},
+strum:{s:'#f0c4a2',t:'#2f8f86',e:'calm',back:'',
+ hair:'<path d="M68 100C56 24 184 24 172 100C150 82 90 82 68 100Z" fill="#23756e"/><g fill="#f5d36b"><circle cx="92" cy="66" r="6"/><circle cx="122" cy="52" r="6"/><circle cx="150" cy="70" r="6"/><circle cx="120" cy="76" r="5"/></g>',
+ over:'<path d="M74 126L64 112M166 126L176 112" stroke="#e8f3f7" stroke-width="4"/><path d="M74 126Q120 112 166 126C168 158 146 178 120 178S72 158 74 126Z" fill="#cfe6ef"/><path d="M80 140Q120 132 160 140M84 153Q120 146 156 153" stroke="#9fc3d0" stroke-width="3" fill="none"/><path d="M80 190Q120 212 160 190L172 262H68Z" fill="#2f8f86"/><path d="M80 190Q120 212 160 190" fill="none" stroke="#1f6c65" stroke-width="4"/><g transform="rotate(16 190 220)" fill="none" stroke="#e6edef" stroke-width="6" stroke-linecap="round"><path d="M180 232L193 160M204 232L190 160"/><circle cx="177" cy="242" r="9"/><circle cx="207" cy="242" r="9"/></g><path d="M176 262C170 240 186 226 206 230S226 250 224 262Z" fill="#f3efe0"/><path d="M188 234q4 8 2 14M201 231q4 9 2 16M213 236q3 7 1 13" stroke="#bdb79f" stroke-width="3" fill="none" stroke-linecap="round"/>'},
+omb:{s:'#e3ab84',t:'#1f3f45',e:'calm',lip:'#9c5143',
+ back:'<path d="M98 92C98 36 198 36 198 92C198 130 190 152 176 166C214 176 250 196 250 262H90Z" fill="#00000026"/>',
+ hair:'<path d="M72 98C62 48 96 38 126 42C160 42 178 62 168 98C164 84 160 76 152 72C130 74 106 70 94 62C86 74 78 80 72 98Z" fill="#20262b"/><path d="M78 132C82 162 104 172 120 172S158 162 162 132C154 148 146 142 120 142S86 148 78 132Z" fill="#20262b" opacity=".22"/>',
+ over:'<g><path d="M152 204h9v36h-9zM166 200h9v40h-9zM180 204h9v36h-9zM194 200h9v40h-9z" fill="#f1f5f3"/><path d="M152 212h9v16h-9z" fill="#ffd42e"/><path d="M166 208h9v16h-9z" fill="#3f9be0"/><path d="M180 212h9v16h-9z" fill="#e2352f"/><path d="M194 208h9v16h-9z" fill="#f28a2e"/><path d="M154 198h5v7h-5zM168 194h5v7h-5zM182 198h5v7h-5zM196 194h5v7h-5z" fill="#c3cdd0"/><path d="M146 230H210L207 262H149Z" fill="#17323a"/><path d="M146 230H210" stroke="#35606a" stroke-width="3"/></g>'},
+vene:{s:'#f4cbab',t:'#356b4e',e:'calm',lip:'#c0503f',brow:'#8a3018',
+ back:'<g fill="#b8401f"><circle cx="72" cy="82" r="26"/><circle cx="58" cy="116" r="26"/><circle cx="62" cy="152" r="25"/><circle cx="168" cy="82" r="26"/><circle cx="182" cy="116" r="26"/><circle cx="178" cy="152" r="25"/><circle cx="96" cy="58" r="26"/><circle cx="144" cy="58" r="26"/><circle cx="120" cy="50" r="24"/></g>',
+ hair:'<g fill="#d2562f"><circle cx="84" cy="76" r="17"/><circle cx="106" cy="66" r="18"/><circle cx="132" cy="66" r="18"/><circle cx="155" cy="76" r="17"/></g><path d="M70 92Q120 70 170 92L170 80Q120 58 70 80Z" fill="#2f6fc0"/><rect x="144" y="66" width="20" height="17" rx="3" transform="rotate(14 154 74)" fill="#f1f5f3"/>',
+ over:'<g fill="#c98a63"><circle cx="92" cy="132" r="2.5"/><circle cx="100" cy="137" r="2.5"/><circle cx="148" cy="132" r="2.5"/><circle cx="140" cy="137" r="2.5"/></g><g transform="rotate(-32 60 214)"><path d="M58 152h4v34h-4z" fill="#dfe7e9"/><path d="M54 184h12l3 20H51Z" fill="#f48fb1"/><path d="M34 200H86L78 212H42Z" fill="#f48fb1"/><rect x="51" y="210" width="18" height="40" rx="4" fill="#f1f5f3"/></g>'},
+camb:{s:'#dca37c',t:'#b8412f',e:'smile',back:'',brow:'#4a3526',
+ hair:'<path d="M70 98C50 60 72 36 92 40C104 20 138 20 148 40C172 36 188 60 170 98C150 82 90 82 70 98Z" fill="#fffdf5"/><path d="M70 98C90 82 150 82 170 98L170 84C150 70 90 70 70 84Z" fill="#e7e2d0"/>',
+ over:'<circle cx="88" cy="136" r="9" fill="#e07a5f88"/><circle cx="152" cy="136" r="9" fill="#e07a5f88"/><path d="M98 144Q120 170 142 144Z" fill="#fff" stroke="#7a3226" stroke-width="3"/><path d="M120 136C108 130 94 136 84 130C88 146 110 148 120 141C130 148 152 146 156 130C146 136 132 130 120 136Z" fill="#4a3526"/><path d="M28 232H212L200 264H40Z" fill="#8b979b"/><path d="M22 226H218V236H22Z" fill="#c9d3d5"/><path d="M38 228C36 206 58 208 70 206S176 204 186 207S204 212 202 228Z" fill="#e0a043"/><path d="M42 218C50 208 190 206 198 218" stroke="#f6cf7d" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#a96a1f"><circle cx="70" cy="219" r="4"/><circle cx="102" cy="217" r="4"/><circle cx="136" cy="218" r="4"/><circle cx="168" cy="219" r="4"/></g><path d="M82 214l8 6M116 213l8 7M150 214l8 5" stroke="#3f7a3a" stroke-width="3.5" stroke-linecap="round"/>'},
+pron:{s:'#d8a07a',t:'#d9662b',e:'smile',brow:'#8a5a1e',
+ back:'<path d="M160 70C204 70 206 130 190 182L176 178C184 130 180 100 156 92Z" fill="#e0b04a"/><path d="M184 112l14 6M186 134l12 5M184 154l11 5" stroke="#b5852b" stroke-width="4"/>',
+ hair:'<path d="M73 98C66 46 96 42 122 44C156 42 174 58 167 98C162 78 150 70 120 70S80 78 73 98Z" fill="#e0b04a"/><path d="M72 92Q120 70 168 92L169 80Q120 58 71 80Z" fill="#f4f7f2"/><path d="M71 86Q120 64 169 86" stroke="#d3222f" stroke-width="4" fill="none"/>',
+ over:'<path d="M102 146Q120 162 140 144Z" fill="#fff" stroke="#8c3d31" stroke-width="3"/><path d="M42 212C6 206 -6 166 16 132L42 140C34 160 40 170 56 178C72 184 74 206 60 216Z" fill="#d8a07a"/><path d="M42 212C6 206 -6 166 16 132L24 135C8 168 22 196 60 216Z" fill="#00000020"/><rect x="12" y="104" width="36" height="34" rx="13" fill="#d8a07a"/><path d="M20 116h20M20 126h20" stroke="#00000030" stroke-width="3"/><path d="M12 138L46 146" stroke="#f4f7f2" stroke-width="10"/><path d="M30 202L80 192L70 236L28 240Z" fill="#d9662b"/>'},
+neo:{s:'#7a4d34',t:'#3f86b8',e:'wide',lip:'#4d1f18',brow:'#1a0f0a',back:'',
+ hair:'<g fill="#1c1310"><circle cx="82" cy="72" r="17"/><circle cx="102" cy="58" r="19"/><circle cx="126" cy="54" r="19"/><circle cx="148" cy="62" r="18"/><circle cx="162" cy="78" r="14"/><path d="M78 84Q120 66 164 84V66H82Z"/></g><path d="M158 100L190 70" stroke="#ffd45e" stroke-width="7"/><path d="M190 70l7-7" stroke="#d3222f" stroke-width="7"/>',
+ over:'<rect x="140" y="216" width="54" height="34" rx="4" fill="#fff"/><path d="M140 216h54v11h-54z" fill="#d3222f"/><path d="M148 234h36M148 242h24" stroke="#8aa" stroke-width="3.5"/><g transform="rotate(-9 70 226)"><rect x="36" y="192" width="64" height="74" rx="4" fill="#f5e08a"/><path d="M46 212h44M46 222h38M46 232h44M46 242h30" stroke="#8d7a2e" stroke-width="3"/><path d="M44 186v12M56 186v12M68 186v12M80 186v12M92 186v12" stroke="#33474d" stroke-width="4"/></g>'}};
 let uid=0;
 const face=(k,bg)=>{const p=P[k],i='c'+uid++,b=p.brow||'#2b1d18',e=p.e;
  const eye=x=>e=='wide'?`<ellipse cx="${x}" cy="112" rx="10" ry="11" fill="#fff"/><circle cx="${x}" cy="113" r="4.5" fill="#22170f"/><path d="M${x-9} 127q9 6 18 0" stroke="#a9705a" stroke-width="3" fill="none"/>`
@@ -152,32 +206,42 @@ const face=(k,bg)=>{const p=P[k],i='c'+uid++,b=p.brow||'#2b1d18',e=p.e;
  ${p.lip?`<path d="${e=='wide'?'M108 150Q114 145 120 150T133 149':e=='tired'?'M107 150Q120 147 133 152':'M105 147Q120 156 135 147'}" stroke="${p.lip}" stroke-width="5" fill="none" stroke-linecap="round"/>`:''}
  ${p.hair}${p.over}</svg>`};
 
-const $=i=>document.getElementById(i);let cur=0,team=[],msg='';
-$('roster').innerHTML=C.map((c,i)=>`<button role="radio" id="r${i}" aria-label="${c.n}" style="background:${c.bg}">${face(c.k)}<b>${c.o}</b></button>`).join('')+`<button id="rnd" aria-label="Scelta casuale"><span class="n q">?</span></button><button id="lock" aria-label="Personaggio bloccato"><svg viewBox="0 0 240 240" style="left:0;width:100%"><path d="M84 112V84a36 36 0 0 1 72 0v28" fill="none" stroke="#b9d3cd" stroke-width="16"/><rect x="64" y="108" width="112" height="82" rx="10" fill="#b9d3cd"/><path d="M120 136v26" stroke="#083b3f" stroke-width="14" stroke-linecap="round"/></svg></button>`;
-$('stats').innerHTML=S.map((g,a)=>`<div><h3>${g[0]}</h3>${g[1].map((l,b)=>`<div class="st" id="s${a*3+b}"><span>${l}</span><span class="n"></span><div class="bar"><i></i><u hidden></u></div></div>`).join('')}</div>`).join('')+'<p id="ghost"></p>';
-
+const $=i=>document.getElementById(i);let role=0,cur=[0,0],team=[null,null],msg='',found=[];
+try{found=JSON.parse(localStorage.getItem('combo')||'[]').filter(k=>K[k])}catch{}
+const LOCK='<svg viewBox="0 0 240 240" style="left:0;width:100%"><path d="M84 112V84a36 36 0 0 1 72 0v28" fill="none" stroke="#b9d3cd" stroke-width="16"/><rect x="64" y="108" width="112" height="82" rx="10" fill="#b9d3cd"/><path d="M120 136v26" stroke="#083b3f" stroke-width="14" stroke-linecap="round"/></svg>';
 const arrow=d=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}" fill="none" stroke="#f1f5e8" stroke-width="3.5"/></svg>`;
-function draw(pic=true){const c=C[cur];
- if(pic){$('pic').style.background=c.bg;$('pic').innerHTML=face(c.k)+`<div class="ovr"><span class="n">${c.o}</span><b>generale</b></div><div class="spec"><span><span class="n">${c.x[0]}</span>dal cicalino<br>alla porta</span><span><span class="n">${c.x[1]}</span>caffè a notte</span><span><span class="n">${c.x[2]}</span>autonomia</span></div><button class="go" id="prev" aria-label="Precedente">${arrow('M13 3L6 10L13 17')}</button><button class="go" id="next" aria-label="Successivo">${arrow('M7 3L14 10L7 17')}</button>`;
- $('prev').onclick=()=>pick(cur-1);$('next').onclick=()=>pick(cur+1)}
+const full=()=>team[0]!=null&&team[1]!=null,who=j=>team[j]==null?null:R[j].c[team[j]];
+function board(){const q=R[role];
+ $('roster').innerHTML=q.c.map((c,i)=>`<button role="radio" id="r${i}" aria-label="${c.n}" style="background:${c.bg}">${face(c.k)}<b>${c.o}</b></button>`).join('')+`<button id="rnd" aria-label="Scelta casuale"><span class="n q">?</span></button><button id="lock" aria-label="Personaggio bloccato">${LOCK}</button>`;
+ $('stats').innerHTML=G.map((g,a)=>`<div><h3>${g}</h3>${q.l.slice(a*3,a*3+3).map((l,b)=>`<div class="st" id="s${a*3+b}"><span>${l}</span><span class="n"></span><div class="bar"><i></i><u hidden></u></div></div>`).join('')}</div>`).join('')+'<p id="ghost"></p>';
+ q.c.forEach((_,i)=>$('r'+i).onclick=()=>pick(i));
+ $('rnd').onclick=()=>pick(cur[role]+1+Math.floor(Math.random()*7));
+ $('lock').onclick=()=>{msg=q.lock;draw(false);$('out').scrollIntoView({block:'center'})};
+ [0,1].forEach(j=>$('t'+j).setAttribute('aria-pressed',j==role))}
+function go(j){role=j;msg='';board();draw()}
+function draw(pic=true){const q=R[role],C=q.c,at=cur[role],c=C[at];
+ if(pic){$('pic').style.background=c.bg;$('pic').innerHTML=face(c.k)+`<div class="ovr"><span class="n">${c.o}</span><b>generale</b></div><div class="spec">${c.x.map((x,i)=>`<span><span class="n">${x}</span>${q.x[i]}</span>`).join('')}</div><button class="go" id="prev" aria-label="Precedente">${arrow('M13 3L6 10L13 17')}</button><button class="go" id="next" aria-label="Successivo">${arrow('M7 3L14 10L7 17')}</button>`;
+ $('prev').onclick=()=>pick(at-1);$('next').onclick=()=>pick(at+1)}
  $('name').textContent=c.n;$('role').textContent=c.r;$('mt').textContent=c.m;$('mv').textContent=c.d;$('wk').textContent=c.w;
- const mx=Math.max(...c.v),g=team.length==1&&team[0]!=cur?C[team[0]]:null;
+ const mx=Math.max(...c.v),g=who(1-role);
  c.v.forEach((v,i)=>{const e=$('s'+i);e.classList.toggle('top',v==mx);e.querySelector('.n').textContent=v;e.querySelector('i').style.width=v+'%';const u=e.querySelector('u');u.hidden=!g;if(g)u.style.left=g.v[i]+'%'});
- $('ghost').textContent=g?`La tacca gialla è il livello di: ${g.n}.`:'';
- C.forEach((_,i)=>{$('r'+i).setAttribute('aria-checked',i==cur);$('r'+i).tabIndex=i==cur?0:-1});
- $('slots').innerHTML=[0,1].map(j=>team[j]!=null?`<button class="slot" data-j="${j}" aria-label="Togli ${C[team[j]].n}" style="background:${C[team[j]].bg};color:var(--dark)">${face(C[team[j]].k)}<span>${C[team[j]].n}</span></button>`:`<div class="slot"><span class="n">${j+1}</span><span>${j?'Secondo di guardia':'Primo di guardia'}</span></div>`).join('');
- document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{team.splice(+b.dataset.j,1);msg='';draw(false)});
- $('ok').textContent=team.length==2?'Nuova guardia':team.length&&team[0]==cur?'Ora scegli il collega':'Mettilo di guardia'.replace('lo',/^La /.test(c.n)?'la':'lo');
- if(team.length==2){const m=L.map((_,i)=>Math.max(C[team[0]].v[i],C[team[1]].v[i])),lo=m.indexOf(Math.min(...m)),hi=m.indexOf(Math.max(...m));
-  $('out').innerHTML=`<h3>Copertura del turno: ${Math.round(m.reduce((a,b)=>a+b)/9)}</h3><p>Reparto forte: ${L[hi]} (${m[hi]}). Lato scoperto: ${L[lo]} (${m[lo]}), quindi ${GAP[lo]}</p>`}
- else $('out').textContent=msg}
-function pick(i,f){cur=(i+8)%8;msg='';draw();if(f)$('r'+cur).focus()}
-C.forEach((_,i)=>$('r'+i).onclick=()=>pick(i));
-$('rnd').onclick=()=>pick(cur+1+Math.floor(Math.random()*7));
-$('lock').onclick=()=>{if(team.length==2)team=[];msg='Il Primario: si sblocca dopo tre concorsi, due ricorsi e un facente funzione.';draw(false);$('out').scrollIntoView({block:'center'})};
-$('roster').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1,ArrowDown:5,ArrowUp:-5}[e.key];if(d){e.preventDefault();pick(cur+d,1)}};
-$('ok').onclick=()=>{msg='';if(team.length==2)team=[];else if(team[0]!=cur)team.push(cur);draw(false);if(team.length==2)$('out').scrollIntoView({block:'center',behavior:'smooth'});else if(team.length)scrollTo({top:0,behavior:'smooth'})};
-const h=window.claude?.hot;h?.snapshot?.(()=>({cur,team}));
-const start=d=>{if(d&&Array.isArray(d.team)){cur=d.cur|0;team=d.team}draw()};
+ $('ghost').textContent=g?`La tacca gialla è quanto copre nella stessa area: ${g.n}.`:'';
+ C.forEach((_,i)=>{$('r'+i).setAttribute('aria-checked',i==at);$('r'+i).tabIndex=i==at?0:-1});
+ $('slots').innerHTML=R.map((t,j)=>{const w=who(j);return w?`<button class="slot" data-j="${j}" aria-label="Togli ${w.n}" style="background:${w.bg};color:var(--dark)">${face(w.k)}<span>${w.n}</span></button>`:`<div class="slot"><span class="n">${j+1}</span><span>${t.slot}</span></div>`}).join('');
+ document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{team[+b.dataset.j]=null;msg='';draw(false)});
+ $('ok').textContent=team[role]==at?(full()?'Nuova guardia':q.other):team[role]!=null?'Cambio turno':/^La /.test(c.n)?'Mettila di guardia':'Mettilo di guardia';
+ if(msg||!full())$('out').textContent=msg;
+ else{const [a,b]=[who(0),who(1)],m=J.map((_,i)=>Math.max(a.v[i],b.v[i])),lo=m.indexOf(Math.min(...m)),hi=m.indexOf(Math.max(...m)),k=a.k+'+'+b.k,n=Object.keys(K).length;
+  if(K[k]&&!found.includes(k)){found.push(k);try{localStorage.setItem('combo',JSON.stringify(found))}catch{}}
+  $('out').innerHTML=`<h3>Copertura del turno: ${Math.round(m.reduce((a,b)=>a+b)/9)}</h3><p>Reparto forte: ${J[hi]} (${m[hi]}). Lato scoperto: ${J[lo]} (${m[lo]}), quindi ${GAP[lo]}</p>${K[k]?`<div class="combo"><h3>Combo segreta!</h3>${K[k]}</div>`:''}<p class="small">Combo segrete trovate: ${found.length} di ${n}.</p>`}}
+function pick(i,f){cur[role]=(i+8)%8;msg='';draw();if(f)$('r'+cur[role]).focus()}
+[0,1].forEach(j=>$('t'+j).onclick=()=>go(j));
+$('roster').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1,ArrowDown:5,ArrowUp:-5}[e.key];if(d){e.preventDefault();pick(cur[role]+d,1)}};
+$('ok').onclick=()=>{msg='';const top=()=>scrollTo({top:0,behavior:'smooth'});
+ if(team[role]==cur[role]){if(full()){team=[null,null];go(0)}else go(1-role);return top()}
+ team[role]=cur[role];
+ if(full()){draw(false);$('out').scrollIntoView({block:'center',behavior:'smooth'})}else{go(1-role);top()}};
+const h=window.claude?.hot;h?.snapshot?.(()=>({role,cur,team}));
+const start=d=>{if(d&&Array.isArray(d.cur)){role=d.role|0;cur=d.cur;team=d.team}go(role)};
 h?.ready?h.ready(start):start(h?.data);
 }</script></body></html>
